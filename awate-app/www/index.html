@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="theme-color" content="#14243a">
+<title>Awate Tipper Transport Manager</title>
+<style>
+:root{--navy:#14243a;--blue:#2563eb;--bg:#f3f6fb;--card:#fff;--text:#172033;--muted:#64748b;--line:#e2e8f0;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 Arial,Helvetica,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:calc(18px + env(safe-area-inset-top)) 22px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:21px;margin:0}header small{color:#cbd5e1}
+.wrap{max-width:1450px;margin:auto;padding:18px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button,.tab{border:0;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:600;background:#e2e8f0;color:#1e293b}
+.tab.active,button.primary{background:var(--blue);color:white}button.danger{background:#fee2e2;color:var(--red)}button.small{padding:6px 9px;font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 8px #0f172a08}
+.metric-label{color:var(--muted);font-size:12px;font-weight:600}.metric{font-size:26px;font-weight:700;margin-top:6px}.green{color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}
+label{display:block;color:#475569;font-size:12px;font-weight:700;margin:0 0 5px}
+input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;font:inherit;color:var(--text)}
+.field{margin-bottom:12px}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.preview{background:#eff6ff;border:1px solid #bfdbfe;padding:14px;border-radius:10px;margin:8px 0 14px}
+.preview strong{font-size:24px;color:#1d4ed8}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:900px;background:white}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#f8fafc;color:#475569;font-size:12px;position:sticky;top:0}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.hidden{display:none!important}.muted{color:var(--muted)}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.status{font-size:12px;color:#166534;background:#dcfce7;padding:5px 9px;border-radius:20px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.wrap{padding:12px}.metric{font-size:22px}}
+@media(max-width:420px){.cards{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div><h1>Awate Tipper Transport Manager</h1><small>Trip Register · Fleet Dashboard · Revenue Tracking</small></div><span class="status">Data saved on this device</span></header>
+<div class="wrap">
+<nav class="nav">
+<button class="tab active" data-tab="dashboard">Dashboard</button>
+<button class="tab" data-tab="entry">Trip Entry</button>
+<button class="tab" data-tab="register">Trip Register</button>
+<button class="tab" data-tab="diesel">Diesel</button>
+<button class="tab" data-tab="expenses">Expenses</button>
+<button class="tab" data-tab="trucks">Truck Master</button>
+<button class="tab" data-tab="backup">Backup & Settings</button>
+</nav>
+<section id="dashboard">
+<div class="cards">
+<div class="card"><div class="metric-label">TOTAL TRIPS</div><div class="metric" id="mTrips">0</div></div>
+<div class="card"><div class="metric-label">TOTAL TONNES</div><div class="metric" id="mTonnes">0.00</div></div>
+<div class="card"><div class="metric-label">TOTAL REVENUE</div><div class="metric green" id="mRevenue">₹0</div></div>
+<div class="card"><div class="metric-label">TRIP KILOMETRES</div><div class="metric" id="mKm">0</div></div>
+<div class="card"><div class="metric-label">DIESEL EXPENSE</div><div class="metric" id="mDiesel">₹0</div></div>
+<div class="card"><div class="metric-label">DIESEL AVERAGE</div><div class="metric" id="mMileage">0.00 km/L</div></div>
+<div class="card"><div class="metric-label">OTHER EXPENSES</div><div class="metric" id="mExpenses">₹0</div></div>
+<div class="card"><div class="metric-label">ESTIMATED BALANCE</div><div class="metric green" id="mBalance">₹0</div></div>
+</div>
+<div class="grid">
+<div class="panel"><h2>Monthly Performance</h2>
+<div class="row"><div><div class="metric-label">Trips this month</div><div class="metric" id="monthTrips">0</div></div><div><div class="metric-label">Revenue this month</div><div class="metric green" id="monthRevenue">₹0</div></div></div>
+</div>
+<div class="panel"><h2>Quick Summary</h2><div class="row"><div><div class="metric-label">Average rate / tonne</div><div class="metric" id="avgRate">₹0</div></div><div><div class="metric-label">Average revenue / trip</div><div class="metric" id="avgTrip">₹0</div></div></div></div>
+</div>
+<div class="panel" style="margin-top:12px">
+<div class="topline"><h2 style="margin:0">Monthly Dashboard</h2><div class="actions"><label style="margin:0">Select month <input type="month" id="dashboardMonth" style="width:auto;display:inline-block"></label><button onclick="resetDashboardMonth()">Current Month</button></div></div>
+<div class="cards" style="margin-bottom:12px">
+<div class="card"><div class="metric-label">MONTHLY TRIPS</div><div class="metric" id="dashMonthTrips">0</div></div>
+<div class="card"><div class="metric-label">MONTHLY TONNES</div><div class="metric" id="dashMonthTonnes">0.00</div></div>
+<div class="card"><div class="metric-label">MONTHLY REVENUE</div><div class="metric green" id="dashMonthRevenue">₹0</div></div>
+<div class="card"><div class="metric-label">MONTHLY KM</div><div class="metric" id="dashMonthKm">0</div></div>
+<div class="card"><div class="metric-label">MONTHLY DIESEL COST</div><div class="metric" id="dashMonthDiesel">₹0</div></div>
+<div class="card"><div class="metric-label">MONTHLY AVERAGE KM/L</div><div class="metric" id="dashMonthMileage">0.00</div></div>
+<div class="card"><div class="metric-label">MONTHLY OTHER EXPENSES</div><div class="metric" id="dashMonthExpenses">₹0</div></div>
+<div class="card"><div class="metric-label">MONTHLY ESTIMATED BALANCE</div><div class="metric green" id="dashMonthBalance">₹0</div></div>
+</div>
+<div class="topline"><h2 style="margin:0">Selected Month Trip Details</h2><button class="primary" onclick="showTab('entry')">+ Add Trip</button></div><div id="recent"></div></div>
+</section>
+<section id="entry" class="hidden">
+<div class="panel" style="max-width:900px;margin:auto">
+<div class="topline"><h2 id="entryTitle">New Trip Entry</h2><span class="muted">Revenue is calculated automatically</span></div>
+<form id="tripForm">
+<input type="hidden" id="editId">
+<div class="row">
+<div class="field"><label for="date">DATE *</label><input type="date" id="date" required></div>
+<div class="field"><label for="truck">TRUCK NUMBER *</label><input id="truck" list="truckList" placeholder="e.g. MH12 AB 1234" required><datalist id="truckList"></datalist></div>
+<div class="field"><label for="challan">CHALLAN / WEIGHT SLIP NO. *</label><input id="challan" required placeholder="Enter slip number"></div>
+<div class="field"><label for="weight">WEIGHT (TONNES) *</label><input type="number" id="weight" min="0.01" step="0.01" required></div>
+<div class="field"><label>FIXED RATE PER TONNE (₹)</label><input id="rateDisplay" readonly value="₹350"><small class="muted">Set or change this once in Backup & Settings. It applies to every new trip.</small></div>
+<div class="field"><label for="material">MATERIAL</label><select id="material"><option>Soil</option><option>Coal</option><option>Fly Ash</option><option>Aggregate</option><option>GSB</option><option>Boulder</option><option>Slag</option><option>Sand</option><option>Other</option></select></div>
+<div class="field"><label for="from">FROM</label><input id="from" placeholder="Loading location"></div>
+<div class="field"><label for="to">TO</label><input id="to" placeholder="Unloading location"></div>
+<div class="field"><label for="km">TOTAL KM FOR TRIP</label><input type="number" id="km" min="0" step="0.1" value="0"></div>
+<div class="field"><label for="driver">DRIVER NAME</label><input id="driver" placeholder="Driver name"></div>
+</div>
+<div class="preview">CALCULATED TRIP REVENUE<br><strong id="revenuePreview">₹0</strong><div class="muted" id="calculation">0 tonnes × fixed rate</div></div>
+<div class="actions"><button class="primary" type="submit" id="saveBtn">Save Trip</button><button type="button" onclick="resetForm()">Clear Form</button></div>
+<p class="muted" style="margin-bottom:0">After saving, the dashboard and Trip Register update immediately.</p>
+</form></div></section>
+<section id="register" class="hidden"><div class="panel">
+<div class="topline"><h2 style="margin:0">Complete Trip Register</h2><div class="actions"><input type="month" id="filterMonth" style="width:auto"><button onclick="clearFilter()">Show All</button><button onclick="exportCSV()">Export CSV</button></div></div>
+<div id="registerTable"></div></div></section>
+<section id="diesel" class="hidden">
+<div class="grid">
+<div class="panel">
+<h2>Diesel Entry</h2>
+<p class="muted">Enter each refuelling here, not in Trip Entry. For accurate mileage, record the odometer and fill the tank to full each time.</p>
+<form id="dieselForm">
+<div class="field"><label>DATE *</label><input type="date" id="dieselDate" required></div>
+<div class="field"><label>TRUCK NUMBER *</label><input id="dieselTruck" list="truckList" required placeholder="Truck number"></div>
+<div class="field"><label>ODOMETER READING (KM) *</label><input type="number" id="dieselOdo" min="0" step="0.1" required></div>
+<div class="field"><label>DIESEL LITRES FILLED *</label><input type="number" id="dieselLitres" min="0.01" step="0.01" required></div>
+<div class="field"><label>DIESEL RATE (₹ / LITRE) *</label><input type="number" id="dieselRate" min="0.01" step="0.01" required></div>
+<div class="field"><label>FUEL STATION / BILL NO.</label><input id="dieselBill" placeholder="Optional"></div>
+<div class="preview">FUEL AMOUNT<br><strong id="dieselAmountPreview">₹0</strong><div class="muted">Mileage is calculated from the previous odometer reading for the same truck.</div></div>
+<button class="primary">Save Diesel Entry</button>
+</form>
+</div>
+<div class="panel"><h2>Diesel Summary</h2>
+<div class="row"><div><div class="metric-label">TOTAL LITRES</div><div class="metric" id="dieselTotalLitres">0</div></div><div><div class="metric-label">TOTAL COST</div><div class="metric" id="dieselTotalCost">₹0</div></div></div>
+<div style="margin-top:14px"><div class="metric-label">AVERAGE MILEAGE (KM / LITRE)</div><div class="metric green" id="dieselOverallAvg">0.00</div></div>
+<div class="muted">Average is based on odometer difference divided by litres filled, assuming full-tank refuelling.</div>
+</div>
+</div>
+<div class="panel" style="margin-top:12px"><div class="topline"><h2 style="margin:0">Diesel Register</h2><button onclick="exportDieselCSV()">Export CSV</button></div><div id="dieselRegister"></div></div>
+</section>
+<section id="expenses" class="hidden">
+<div class="grid">
+<div class="panel"><h2>Expense Entry</h2>
+<form id="expenseForm">
+<div class="field"><label>DATE *</label><input type="date" id="expenseDate" required></div>
+<div class="field"><label>TRUCK NUMBER</label><input id="expenseTruck" list="truckList" placeholder="Leave blank for common expense"></div>
+<div class="field"><label>EXPENSE CATEGORY *</label><select id="expenseCategory"><option>Driver Salary</option><option>Driver Allowance</option><option>Maintenance</option><option>Tyres</option><option>Toll</option><option>EMI</option><option>Insurance</option><option>Permit / Tax</option><option>Loading / Unloading</option><option>Office / Admin</option><option>Other</option></select></div>
+<div class="field"><label>AMOUNT (₹) *</label><input type="number" id="expenseAmount" min="0.01" step="0.01" required></div>
+<div class="field"><label>DETAILS / REMARKS</label><input id="expenseNote" placeholder="Bill details, month, purpose"></div>
+<button class="primary">Save Expense</button>
+</form></div>
+<div class="panel"><h2>Expense Summary</h2>
+<div><div class="metric-label">TOTAL EXPENSES</div><div class="metric" id="expenseTotal">₹0</div></div>
+<div class="muted" style="margin-top:12px">Record driver salary, maintenance, tyres, toll, EMI, insurance, permits and other operating costs here. Expenses are separate from trip entry.</div>
+</div>
+</div>
+<div class="panel" style="margin-top:12px"><div class="topline"><h2 style="margin:0">Expenses Register</h2><button onclick="exportExpensesCSV()">Export CSV</button></div><div id="expensesRegister"></div></div>
+</section>
+<section id="trucks" class="hidden"><div class="grid">
+<div class="panel"><h2>Truck Master</h2><form id="truckForm"><div class="field"><label>TRUCK NUMBER *</label><input id="truckNo" required placeholder="MH12 AB 1234"></div><div class="field"><label>MODEL</label><input id="truckModel" placeholder="Tata Signa 3530K"></div><div class="field"><label>STATUS</label><select id="truckStatus"><option>Active</option><option>Inactive</option></select></div><button class="primary">Save Truck</button></form></div>
+<div class="panel"><h2>Truck-wise Summary</h2><div id="truckSummary"></div></div>
+</div></section>
+<section id="backup" class="hidden"><div class="panel" style="max-width:700px"><h2>Settings & Data Backup</h2><div class="field"><label>FIXED RATE PER TONNE (₹) — ENTER ONCE</label><input type="number" id="defaultRate" min="0" step="0.01"></div>
+
+<button class="primary" onclick="saveSettings()">Save Rates</button><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Backup / Restore</h3><p class="muted">Your records are stored in this browser on this device. Export a backup regularly.</p><div class="actions"><button onclick="backupData()">Download Backup JSON</button><label style="display:inline-block;margin:0"><input type="file" id="restoreFile" accept=".json,application/json" style="max-width:230px"></label><button onclick="restoreData()">Restore Backup</button></div><p class="muted">This standalone version does not automatically sync between phones.</p></div></section>
+</div>
+<script>
+const KEY='awate_tipper_manager_v3';
+let db={trips:[],trucks:[],diesel:[],expenses:[],settings:{defaultRate:350,defaultDieselRate:99}};
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&Array.isArray(saved.trips))db={...db,...saved,diesel:Array.isArray(saved.diesel)?saved.diesel:[],expenses:Array.isArray(saved.expenses)?saved.expenses:[],settings:{defaultRate:350,defaultDieselRate:99,...(saved.settings||{})}};}catch(e){}
+const $=id=>document.getElementById(id);
+const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));render();}
+function showTab(tab){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='entry'&&!$('editId').value){$('rateDisplay').value=money(db.settings.defaultRate||0);updatePreview();}}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function render(){
+ const ts=db.trips,rev=ts.reduce((a,t)=>a+t.weight*t.rate,0),tons=ts.reduce((a,t)=>a+t.weight,0),kms=ts.reduce((a,t)=>a+(t.km||0),0);
+ const dieselCost=db.diesel.reduce((a,d)=>a+d.litres*d.rate,0),dieselLitres=db.diesel.reduce((a,d)=>a+d.litres,0);
+ const expenseTotal=db.expenses.reduce((a,x)=>a+x.amount,0),allDistance=db.diesel.reduce((a,d)=>a+(d.distance||0),0);
+ const mileageLitres=db.diesel.filter(d=>(d.distance||0)>0).reduce((a,d)=>a+d.litres,0);const overallAvg=mileageLitres>0?allDistance/mileageLitres:0;
+ $('mTrips').textContent=ts.length;$('mTonnes').textContent=tons.toFixed(2);$('mRevenue').textContent=money(rev);$('mKm').textContent=kms.toLocaleString('en-IN');
+ $('mDiesel').textContent=money(dieselCost);$('mMileage').textContent=overallAvg.toFixed(2)+' km/L';
+ $('mExpenses').textContent=money(expenseTotal);$('mBalance').textContent=money(rev-dieselCost-expenseTotal);
+ const currentMonth=new Date().toISOString().slice(0,7);
+ const selectedMonth=$('dashboardMonth').value||currentMonth;
+ const mt=ts.filter(t=>t.date.startsWith(selectedMonth));
+ const monthRevenue=mt.reduce((a,t)=>a+t.weight*t.rate,0);
+ const monthTonnes=mt.reduce((a,t)=>a+t.weight,0);
+ const monthKm=mt.reduce((a,t)=>a+(t.km||0),0);
+ const monthDieselRows=db.diesel.filter(d=>d.date.startsWith(selectedMonth));
+ const monthExpenseRows=db.expenses.filter(x=>x.date.startsWith(selectedMonth));
+ const monthLitres=monthDieselRows.reduce((a,d)=>a+d.litres,0);
+ const monthDiesel=monthDieselRows.reduce((a,d)=>a+d.litres*d.rate,0);
+ const monthDistance=monthDieselRows.reduce((a,d)=>a+(d.distance||0),0);
+ const monthMileageLitres=monthDieselRows.filter(d=>(d.distance||0)>0).reduce((a,d)=>a+d.litres,0);
+ const monthExpenses=monthExpenseRows.reduce((a,x)=>a+x.amount,0);
+ $('monthTrips').textContent=mt.length;$('monthRevenue').textContent=money(monthRevenue);
+ $('dashMonthTrips').textContent=mt.length;
+ $('dashMonthTonnes').textContent=monthTonnes.toFixed(2);
+ $('dashMonthRevenue').textContent=money(monthRevenue);
+ $('dashMonthKm').textContent=monthKm.toLocaleString('en-IN');
+ $('dashMonthDiesel').textContent=money(monthDiesel);
+ $('dashMonthMileage').textContent=(monthMileageLitres>0?monthDistance/monthMileageLitres:0).toFixed(2);
+ $('dashMonthExpenses').textContent=money(monthExpenses);
+ $('dashMonthBalance').textContent=money(monthRevenue-monthDiesel-monthExpenses);
+ $('avgRate').textContent=money(tons?rev/tons:0);$('avgTrip').textContent=money(ts.length?rev/ts.length:0);
+ $('recent').innerHTML=mt.length?tableHTML([...mt].reverse(),false):'<div class="empty">No trips saved for this month. Select another month or add a trip.</div>';
+ const filter=$('filterMonth').value;let list=filter?ts.filter(t=>t.date.startsWith(filter)):ts;
+ $('registerTable').innerHTML=list.length?tableHTML([...list].reverse(),true):'<div class="empty">No trips found for this selection.</div>';
+ $('truckList').innerHTML=db.trucks.map(t=>`<option value="${esc(t.no)}">`).join('');
+ $('truckSummary').innerHTML=db.trucks.length?db.trucks.map(t=>{let a=ts.filter(x=>x.truck===t.no),w=a.reduce((s,x)=>s+x.weight,0),r=a.reduce((s,x)=>s+x.weight*x.rate,0);return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(t.no)}</b> · ${esc(t.model||'Model not entered')}<br><span class="muted">${a.length} trips · ${w.toFixed(2)} tonnes · ${money(r)}</span><br><span class="muted">Status: ${esc(t.status)}</span> <button class="small danger" onclick="deleteTruck('${encodeURIComponent(t.no)}')">Delete</button></div>`}).join(''):'<div class="empty">No trucks added yet.</div>';
+ $('defaultRate').value=db.settings.defaultRate||350;
+ renderRegisters();
+}
+function tableHTML(list,actions){return `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Truck</th><th>Challan / Slip</th><th>Driver</th><th>Material</th><th>From</th><th>To</th><th>Weight (T)</th><th>Rate / T</th><th>Revenue</th><th>Trip KM</th>${actions?'<th>Actions</th>':''}</tr></thead><tbody>${list.map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.truck)}</td><td>${esc(t.challan)}</td><td>${esc(t.driver)}</td><td>${esc(t.material)}</td><td>${esc(t.from)}</td><td>${esc(t.to)}</td><td>${Number(t.weight).toFixed(2)}</td><td>${money(t.rate)}</td><td><b>${money(t.weight*t.rate)}</b></td><td>${Number(t.km||0)}</td>${actions?`<td><button class="small" onclick="editTrip(${t.id})">Edit</button> <button class="small danger" onclick="deleteTrip(${t.id})">Delete</button></td>`:''}</tr>`).join('')}</tbody></table></div>`}
+function updatePreview(){let w=Number($('weight').value)||0,r=Number(db.settings.defaultRate)||0;$('rateDisplay').value=money(r);$('revenuePreview').textContent=money(w*r);$('calculation').textContent=`${w} tonnes × fixed rate ${money(r)} / tonne`;}
+['weight'].forEach(id=>$(id).addEventListener('input',updatePreview));
+$('date').value=new Date().toISOString().slice(0,10);
+$('tripForm').addEventListener('submit',e=>{e.preventDefault();let id=$('editId').value?Number($('editId').value):Date.now();let t={id,date:$('date').value,truck:$('truck').value.trim(),challan:$('challan').value.trim(),weight:Number($('weight').value),rate:Number(db.settings.defaultRate)||0,material:$('material').value,from:$('from').value.trim(),to:$('to').value.trim(),km:Number($('km').value)||0,driver:$('driver').value.trim()};if(!t.truck||!t.challan||!(t.weight>0)||!(t.rate>0)){alert('Please set the fixed per-ton rate in Backup & Settings, then enter truck, challan and weight.');return;}let i=db.trips.findIndex(x=>x.id===id);if(i>=0)db.trips[i]=t;else db.trips.push(t);persist();resetForm();showTab('dashboard');alert(i>=0?'Trip updated successfully.':'Trip saved successfully. Dashboard and Trip Register updated.');});
+function resetForm(){$('tripForm').reset();$('editId').value='';$('date').value=new Date().toISOString().slice(0,10);$('km').value=0;$('entryTitle').textContent='New Trip Entry';$('saveBtn').textContent='Save Trip';updatePreview();}
+function editTrip(id){let t=db.trips.find(x=>x.id===id);if(!t)return;showTab('entry');$('editId').value=t.id;['date','truck','challan','weight','material','from','to','km','driver'].forEach(k=>$(k).value=t[k]??'');$('entryTitle').textContent='Edit Trip';$('saveBtn').textContent='Update Trip';updatePreview();}
+function deleteTrip(id){if(confirm('Delete this trip record?')){db.trips=db.trips.filter(t=>t.id!==id);persist();}}
+$('truckForm').addEventListener('submit',e=>{e.preventDefault();let no=$('truckNo').value.trim();if(!no)return;let old=db.trucks.find(t=>t.no.toLowerCase()===no.toLowerCase());if(old){old.model=$('truckModel').value;old.status=$('truckStatus').value;}else db.trucks.push({no,model:$('truckModel').value,status:$('truckStatus').value});persist();$('truckForm').reset();});
+function deleteTruck(no){no=decodeURIComponent(no);if(confirm('Delete truck master entry? Existing trips will remain.')){db.trucks=db.trucks.filter(t=>t.no!==no);persist();}}
+$('filterMonth').addEventListener('change',render);
+$('dashboardMonth').value=new Date().toISOString().slice(0,7);
+$('dashboardMonth').addEventListener('change',render);
+function resetDashboardMonth(){$('dashboardMonth').value=new Date().toISOString().slice(0,7);render();}
+function clearFilter(){$('filterMonth').value='';render();}
+function saveSettings(){db.settings.defaultRate=Number($('defaultRate').value)||0;persist();updatePreview();alert('Fixed per-ton rate and diesel rate saved. New trips will use these rates automatically.');}
+function exportCSV(){let rows=[['Date','Truck','Challan','Driver','Material','From','To','Weight Tonnes','Fixed Rate Per Tonne','Revenue','Trip KM'],...db.trips.map(t=>[t.date,t.truck,t.challan,t.driver,t.material,t.from,t.to,t.weight,t.rate,t.weight*t.rate,t.km])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('Awate_Trip_Register.csv',csv,'text/csv');}
+function backupData(){download('Awate_Tipper_Backup.json',JSON.stringify(db,null,2),'application/json');}
+async function download(name,data,type){
+ const cap=window.Capacitor;
+ if(cap&&cap.isNativePlatform&&cap.isNativePlatform()){
+  try{
+   const FS=cap.Plugins.Filesystem,Share=cap.Plugins.Share;
+   const r=await FS.writeFile({path:name,data:data,directory:'CACHE',encoding:'utf8'});
+   await Share.share({title:name,url:r.uri,dialogTitle:'Save or share '+name});
+  }catch(e){if(!String(e&&e.message||e).toLowerCase().includes('cancel'))alert('Could not export file: '+(e.message||e));}
+  return;
+ }
+ let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);
+}
+function restoreData(){let f=$('restoreFile').files[0];if(!f){alert('Choose a backup JSON file first.');return;}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.trips)||!Array.isArray(x.trucks))throw Error();db=x;persist();alert('Backup restored.');}catch(e){alert('Invalid backup file.');}};r.readAsText(f);}
+
+$('dieselDate').value=new Date().toISOString().slice(0,10);
+$('expenseDate').value=new Date().toISOString().slice(0,10);
+$('dieselRate').value=db.settings.defaultDieselRate||99;
+$('dieselRate').addEventListener('input',updateDieselPreview);
+$('dieselLitres').addEventListener('input',updateDieselPreview);
+function updateDieselPreview(){$('dieselAmountPreview').textContent=money((Number($('dieselLitres').value)||0)*(Number($('dieselRate').value)||0));}
+$('dieselForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const truck=$('dieselTruck').value.trim(),odo=Number($('dieselOdo').value),litres=Number($('dieselLitres').value),rate=Number($('dieselRate').value);
+ if(!truck||odo<0||!(litres>0)||!(rate>0)){alert('Enter truck, odometer, litres and diesel rate.');return;}
+ const prev=[...db.diesel].filter(x=>x.truck===truck&&x.odo<odo).sort((a,b)=>b.odo-a.odo)[0];
+ if(prev===undefined && db.diesel.some(x=>x.truck===truck&&x.odo>=odo)){alert('Odometer must be higher than the previous reading for this truck.');return;}
+ const distance=prev?odo-prev.odo:0;
+ const record={id:Date.now(),date:$('dieselDate').value,truck,odo,litres,rate,bill:$('dieselBill').value.trim(),distance,average:distance>0?distance/litres:0};
+ db.diesel.push(record);db.settings.defaultDieselRate=rate;persist();$('dieselForm').reset();$('dieselDate').value=new Date().toISOString().slice(0,10);$('dieselRate').value=rate;updateDieselPreview();alert('Diesel entry saved.');
+});
+$('expenseDate').value=new Date().toISOString().slice(0,10);
+$('expenseForm').addEventListener('submit',e=>{
+ e.preventDefault();const amount=Number($('expenseAmount').value);
+ if(!(amount>0)){alert('Enter a valid expense amount.');return;}
+ db.expenses.push({id:Date.now(),date:$('expenseDate').value,truck:$('expenseTruck').value.trim(),category:$('expenseCategory').value,amount,note:$('expenseNote').value.trim()});
+ persist();$('expenseForm').reset();$('expenseDate').value=new Date().toISOString().slice(0,10);alert('Expense saved.');
+});
+function renderRegisters(){
+ const dieselSorted=[...db.diesel].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ const litres=db.diesel.reduce((s,d)=>s+d.litres,0),cost=db.diesel.reduce((s,d)=>s+d.litres*d.rate,0),dist=db.diesel.reduce((s,d)=>s+(d.distance||0),0);
+ $('dieselTotalLitres').textContent=litres.toFixed(2);$('dieselTotalCost').textContent=money(cost);$('dieselOverallAvg').textContent=(litres?dist/litres:0).toFixed(2)+' km/L';
+ $('dieselRegister').innerHTML=dieselSorted.length?`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Truck</th><th>Odometer KM</th><th>Distance Since Last Fill</th><th>Litres</th><th>Rate/L</th><th>Amount</th><th>Average KM/L</th><th>Bill / Station</th><th></th></tr></thead><tbody>${dieselSorted.map(d=>`<tr><td>${esc(d.date)}</td><td>${esc(d.truck)}</td><td>${d.odo}</td><td>${d.distance||0}</td><td>${d.litres}</td><td>${money(d.rate)}</td><td>${money(d.litres*d.rate)}</td><td>${d.average?(d.average.toFixed(2)):'—'}</td><td>${esc(d.bill)}</td><td><button class="small danger" onclick="deleteDiesel(${d.id})">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No diesel entries yet.</div>';
+ const expensesSorted=[...db.expenses].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ $('expenseTotal').textContent=money(db.expenses.reduce((s,x)=>s+x.amount,0));
+ $('expensesRegister').innerHTML=expensesSorted.length?`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Truck</th><th>Category</th><th>Amount</th><th>Details</th><th></th></tr></thead><tbody>${expensesSorted.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.truck||'Common')}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.note)}</td><td><button class="small danger" onclick="deleteExpense(${x.id})">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No expenses recorded yet.</div>';
+}
+function deleteDiesel(id){if(confirm('Delete this diesel entry? Mileage calculations will be refreshed.')){db.diesel=db.diesel.filter(d=>d.id!==id);recalculateDiesel();persist();}}
+function deleteExpense(id){if(confirm('Delete this expense?')){db.expenses=db.expenses.filter(x=>x.id!==id);persist();}}
+function recalculateDiesel(){const groups={};db.diesel.sort((a,b)=>a.date.localeCompare(b.date)||a.odo-b.odo).forEach(d=>{let prev=groups[d.truck];d.distance=prev&&d.odo>prev.odo?d.odo-prev.odo:0;d.average=d.distance>0?d.distance/d.litres:0;groups[d.truck]=d;});}
+function exportDieselCSV(){let rows=[['Date','Truck','Odometer','Distance Since Previous Fill','Litres','Rate','Amount','Average KM/L','Bill'],...db.diesel.map(d=>[d.date,d.truck,d.odo,d.distance,d.litres,d.rate,d.litres*d.rate,d.average,d.bill])];download('Awate_Diesel_Register.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv');}
+function exportExpensesCSV(){let rows=[['Date','Truck','Category','Amount','Details'],...db.expenses.map(x=>[x.date,x.truck,x.category,x.amount,x.note])];download('Awate_Expenses_Register.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv');}
+render();resetForm();
+</script>
+</body></html>
